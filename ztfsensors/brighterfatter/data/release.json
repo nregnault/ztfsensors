@@ -1,0 +1,168 @@
+{
+  "name": "ztf_bf_nonlin_nolow_ser4lo_all_tfree",
+  "created": "2026-12-15T14:14:49",
+  "content": "pixel boundary shifts for one electron stored in pixel (0, 0), fit_cov.py avalues tuple (i serial, j parallel, i, j < 13; aN, aE, aS, aW [pixel / e-]); read by bfptc.bf_corr.BFCorr(filename); the image to correct must be in electrons; bfshifts_<band>.list: the same shifts as text (fit_cov.py bfshifts.list, format of the former C++ correction code)",
+  "model": "electrostatic fit (bfptc tools/fit_cov.py, Astier & Regnault 2023, arXiv:2301.03274), photons converted at the entrance surface",
+  "input": "common a_ij of the lab PTC 2023-07-14/15 (nonlin_nolow_ser4lo: version nonlin, fit nolow_ser4lo), mean over the quadrants of all the CCDs but [6, 9, 13], error of the mean",
+  "variant": "all_tfree",
+  "variant_options": {
+    "n_serial_excluded": 0,
+    "fit_thickness": true
+  },
+  "npair": 11,
+  "same_correction_for_all_ccds": true,
+  "bands": {
+    "g": {
+      "file": "avalues_g.npy",
+      "file_text": "bfshifts_g.list",
+      "led": 3,
+      "n_quadrants": 52,
+      "n_ccds": 13,
+      "params_um": {
+        "z_q": 1.1384554269912834,
+        "zsh": 3.3175627007492046,
+        "zsv": 3.1954733318094526,
+        "a": 0.008360521441590501,
+        "b": 3.7951957955005144,
+        "thickness": 14.891597711071633,
+        "pixsize": 15.0,
+        "alpha": 1.1409327414039236,
+        "beta": 0.0
+      },
+      "chi2_ndof": 2.240817024160135,
+      "n_terms": 100,
+      "a00_measured": -6.825245248213211e-07,
+      "a00_model": -6.417629390388776e-07,
+      "sum_rule_measured_over_a00": -0.0590801902885716,
+      "sum_rule_model_over_a00": -0.0019125055144349078,
+      "shift_stability": {
+        "all": {
+          "rel_rms": 0.04019668160719015,
+          "max_rel_near": 0.20190480091725965
+        },
+        "all_tfree": {
+          "rel_rms": 0.040887139047456375,
+          "max_rel_near": 0.19165478650510856
+        },
+        "ser4": {
+          "rel_rms": 0.00042187019588588376,
+          "max_rel_near": 0.004333471769421386
+        },
+        "ser4_tfree_s2": {
+          "rel_rms": 0.0006241198159386706,
+          "max_rel_near": 0.0009197855701365883
+        },
+        "ser4_tfree_s3": {
+          "rel_rms": 0.0021599471881355997,
+          "max_rel_near": 0.0031841711582003174
+        }
+      },
+      "mean_conversion_depth_um": 0.9675061271578069
+    },
+    "r": {
+      "file": "avalues_r.npy",
+      "file_text": "bfshifts_r.list",
+      "led": 9,
+      "n_quadrants": 52,
+      "n_ccds": 13,
+      "params_um": {
+        "z_q": 0.9445858446335418,
+        "zsh": 1.719829952672025,
+        "zsv": 1.3649745037071221,
+        "a": 0.008552201601345044,
+        "b": 2.5158603432928013,
+        "thickness": 14.882252629023995,
+        "pixsize": 15.0,
+        "alpha": 0.9468453632196524,
+        "beta": 0.0
+      },
+      "chi2_ndof": 2.1643730171976325,
+      "n_terms": 100,
+      "a00_measured": -5.893789987681114e-07,
+      "a00_model": -5.464635714931709e-07,
+      "sum_rule_measured_over_a00": -0.0756223898696978,
+      "sum_rule_model_over_a00": -0.0016067338671966838,
+      "shift_stability": {
+        "all": {
+          "rel_rms": 0.045680976860912256,
+          "max_rel_near": 0.0936293230997015
+        },
+        "all_tfree": {
+          "rel_rms": 0.04813506082514229,
+          "max_rel_near": 0.07341035280134335
+        },
+        "ser4": {
+          "rel_rms": 0.020410944554990894,
+          "max_rel_near": 0.07397005655310152
+        },
+        "ser4_tfree_s2": {
+          "rel_rms": 1.889162485236514e-06,
+          "max_rel_near": 5.337300324210333e-06
+        },
+        "ser4_tfree_s3": {
+          "rel_rms": 1.597785182432667e-06,
+          "max_rel_near": 4.18796852811113e-06
+        }
+      },
+      "mean_conversion_depth_um": 3.099080407602213
+    },
+    "i": {
+      "file": "avalues_i.npy",
+      "file_text": "bfshifts_i.list",
+      "led": 12,
+      "n_quadrants": 52,
+      "n_ccds": 13,
+      "params_um": {
+        "z_q": 0.10771190959012503,
+        "zsh": 0.1165174376470404,
+        "zsv": 0.11751814930157202,
+        "a": 4.530171296204954,
+        "b": 5.24391992393205,
+        "thickness": 14.19215808712553,
+        "pixsize": 15.0,
+        "alpha": 5.120847733913601,
+        "beta": 0.0
+      },
+      "chi2_ndof": 3.136535489161874,
+      "n_terms": 100,
+      "a00_measured": -4.744088973530556e-07,
+      "a00_model": -4.3835730549281164e-07,
+      "sum_rule_measured_over_a00": -0.07494142410208472,
+      "sum_rule_model_over_a00": -0.0012820620189875965,
+      "shift_stability": {
+        "all": {
+          "rel_rms": 0.0759533312039101,
+          "max_rel_near": 0.28211061525506775
+        },
+        "all_tfree": {
+          "rel_rms": 0.04359278673615639,
+          "max_rel_near": 0.10128829983378432
+        },
+        "ser4": {
+          "rel_rms": 0.09464600573964212,
+          "max_rel_near": 0.288785048988044
+        },
+        "ser4_tfree_s2": {
+          "rel_rms": 8.876460449184798e-07,
+          "max_rel_near": 1.271662520732582e-06
+        },
+        "ser4_tfree_s3": {
+          "rel_rms": 2.5468258452558125e-07,
+          "max_rel_near": 4.772251454605871e-07
+        }
+      },
+      "mean_conversion_depth_um": 6.4495718861002
+    }
+  },
+  "caveats": [
+    "a00 and sum rule, measured against model: see bands.*; the measured a_ij miss part of the sum rule, the model conserves the charge",
+    "all the a_ij fitted, including the serial terms a_i0, which the pocket effect / deferred signal may affect",
+    "thickness fitted"
+  ],
+  "provenance": {
+    "config": "/home/nrl/research/lemaitre/ztfpix/analyses/flux_systematics/config/default.yaml",
+    "flux_systematics": "70197f5-dirty",
+    "bfptc_tools": "8cbfca7-dirty",
+    "run_dir": "/data/nrl/research/lemaitre/ztfpix/analyses/flux_systematics/data/runs/ptc"
+  }
+}

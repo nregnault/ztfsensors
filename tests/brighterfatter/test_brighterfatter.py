@@ -144,17 +144,40 @@ def test_correct_image_gain_and_nan(kernels):
 
 
 def test_find_kernel_file(tmp_path, monkeypatch):
-    np.save(tmp_path / "bf_ccd09.npy", make_table())
-    np.save(tmp_path / "bf_ccd09_q2.npy", make_table(seed=3))
-    assert find_bf_kernel_file(9, 1, kernel_dir=tmp_path).name == "bf_ccd09.npy"
-    assert find_bf_kernel_file(9, 2, kernel_dir=str(tmp_path)).name == "bf_ccd09_q2.npy"
-    assert isinstance(get_bf_kernels(9, 3, kernel_dir=tmp_path), BFKernels)
+    np.save(tmp_path / "bf_zg.npy", make_table())
+    np.save(tmp_path / "bf_zg_ccd09.npy", make_table(seed=2))
+    np.save(tmp_path / "bf_zg_ccd09_q2.npy", make_table(seed=3))
+    find = find_bf_kernel_file
+    assert find("zg", kernel_dir=tmp_path).name == "bf_zg.npy"
+    assert find("g", 1, 1, kernel_dir=tmp_path).name == "bf_zg.npy"
+    assert find("ZTF_g", 9, 1, kernel_dir=tmp_path).name == "bf_zg_ccd09.npy"
+    assert find("zg", 9, 2, kernel_dir=str(tmp_path)).name == "bf_zg_ccd09_q2.npy"
+    assert find("zg", 9, kernel_dir=tmp_path).name == "bf_zg_ccd09.npy"
+    assert isinstance(get_bf_kernels("zg", 9, 3, kernel_dir=tmp_path), BFKernels)
     with pytest.raises(FileNotFoundError):
-        find_bf_kernel_file(10, 1, kernel_dir=tmp_path)
+        find("zr", 9, 1, kernel_dir=tmp_path)
+    with pytest.raises(ValueError):
+        find("zu", kernel_dir=tmp_path)
     # default: the bundled kernels
     monkeypatch.setattr(bf, "KERNEL_DIR", tmp_path)
-    assert find_bf_kernel_file(9, 1).name == "bf_ccd09.npy"
+    assert find("zg", 9, 1).name == "bf_zg_ccd09.npy"
 
 
-def test_bundled_kernel_dir():
-    assert bf.KERNEL_DIR.is_dir()
+@pytest.mark.parametrize("band", ["zg", "zr", "zi"])
+def test_bundled_kernels(band):
+    """The bundled kernels (the same for all the CCDs) load, follow the sum
+    rule, and their central term matches the release a00."""
+    import json
+
+    path = find_bf_kernel_file(band, 9, 1)
+    assert path.parent == bf.KERNEL_DIR and path.name == f"bf_{band}.npy"
+    k = get_bf_kernels(band, 9, 1)
+    assert k.range == 12
+    # the sum rule holds to the release precision (|sum / a00| ~ 2e-3)
+    t = np.load(path)
+    a00 = json.loads((bf.KERNEL_DIR / "release.json").read_text())["bands"][band[1]][
+        "a00_model"
+    ]
+    assert t["ath"][(t["i"] == 0) & (t["j"] == 0)][0] == pytest.approx(a00)
+    for s in k.sums:
+        assert abs(s) < 1e-2 * abs(a00)

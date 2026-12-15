@@ -4,7 +4,7 @@ Usage (ztfimg.RawQuadrant.get_data(corr_bf=True) does this)::
 
     from ztfsensors import brighterfatter as bf
 
-    kernels = bf.get_bf_kernels(ccdid, qid)  # bundled kernels
+    kernels = bf.get_bf_kernels("zg", ccdid, qid)  # bundled kernels
     corrected = bf.bf_correct_image(image_adu_read_order, kernels, gain=gain)
 
 Port of ``py/bf_corr.py`` of https://gitlab.in2p3.fr/astier/bfptc (P. Astier),
@@ -109,7 +109,7 @@ class BFKernels:
         i, j, aN, aS, aE, aW readable by numpy)."""
         filename = os.fspath(filename)
         if filename.endswith(".npy"):
-            t = np.load(filename)
+            t = np.load(filename, allow_pickle=False)
         else:
             t = np.genfromtxt(filename, names=True)
         return cls.from_table(t["i"], t["j"], t["aN"], t["aS"], t["aE"], t["aW"])
@@ -213,23 +213,50 @@ def bf_correct_image(im, kernels: BFKernels, gain=1.0, workers=None):
 KERNEL_DIR = Path(__file__).parent / "data"
 """Directory of the kernels bundled with ztfsensors (default of get_bf_kernels)."""
 
-# looked up in this order in the kernel directory
-BF_KERNEL_FILENAMES = ("bf_ccd{ccdid:02d}_q{qid}.npy", "bf_ccd{ccdid:02d}.npy")
+# looked up in this order in the kernel directory: per quadrant, per CCD, per band
+BF_KERNEL_FILENAMES = (
+    "bf_{band}_ccd{ccdid:02d}_q{qid}.npy",
+    "bf_{band}_ccd{ccdid:02d}.npy",
+    "bf_{band}.npy",
+)
+
+_BANDS = {"g": "zg", "r": "zr", "i": "zi"}
 
 
-def find_bf_kernel_file(ccdid, qid, kernel_dir=None):
-    """Path of the BF boundary-shift table of a ZTF quadrant.
+def _ztf_band(band):
+    """'zg', 'g', 'ZTF_g'... -> 'zg'."""
+    b = str(band).strip().lower()
+    for prefix in ("ztf_", "z"):
+        if b.startswith(prefix) and b[len(prefix) :] in _BANDS:
+            return _BANDS[b[len(prefix) :]]
+    if b in _BANDS:
+        return _BANDS[b]
+    raise ValueError(f"unknown ZTF band {band!r} (expected zg, zr or zi)")
 
-    kernel_dir defaults to the kernels bundled with ztfsensors (KERNEL_DIR). A
-    file per quadrant (bf_ccdXX_qY.npy) wins over a file per CCD (bf_ccdXX.npy).
+
+def find_bf_kernel_file(band, ccdid=None, qid=None, kernel_dir=None):
+    """Path of the BF boundary-shift table of a ZTF band (and quadrant).
+
+    The shifts depend on the band (photons convert at a band-dependent depth in
+    the silicon). kernel_dir defaults to the kernels bundled with ztfsensors
+    (KERNEL_DIR). A file per quadrant (bf_zg_ccdXX_qY.npy) wins over a file per
+    CCD (bf_zg_ccdXX.npy), which wins over the file of the band (bf_zg.npy).
     """
     kernel_dir = KERNEL_DIR if kernel_dir is None else Path(kernel_dir)
+    band = _ztf_band(band)
     for pattern in BF_KERNEL_FILENAMES:
-        path = kernel_dir / pattern.format(ccdid=int(ccdid), qid=int(qid))
+        if ("{ccdid" in pattern and ccdid is None) or ("{qid" in pattern and qid is None):
+            continue
+        name = pattern.format(
+            band=band,
+            ccdid=0 if ccdid is None else int(ccdid),
+            qid=0 if qid is None else int(qid),
+        )
+        path = kernel_dir / name
         if path.is_file():
             return path
     raise FileNotFoundError(
-        f"no BF kernel for ccdid={ccdid} qid={qid} in {kernel_dir} "
+        f"no BF kernel for band={band} ccdid={ccdid} qid={qid} in {kernel_dir} "
         f"(looked for {BF_KERNEL_FILENAMES})"
     )
 
@@ -237,9 +264,9 @@ def find_bf_kernel_file(ccdid, qid, kernel_dir=None):
 _KERNEL_CACHE = {}
 
 
-def get_bf_kernels(ccdid, qid, kernel_dir=None):
-    """BFKernels of a ZTF quadrant (cached per file)."""
-    path = find_bf_kernel_file(ccdid, qid, kernel_dir=kernel_dir).resolve()
+def get_bf_kernels(band, ccdid=None, qid=None, kernel_dir=None):
+    """BFKernels of a ZTF band (and quadrant), cached per file."""
+    path = find_bf_kernel_file(band, ccdid, qid, kernel_dir=kernel_dir).resolve()
     if path not in _KERNEL_CACHE:
         _KERNEL_CACHE[path] = BFKernels.from_file(path)
     return _KERNEL_CACHE[path]
