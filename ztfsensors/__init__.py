@@ -3,6 +3,7 @@ ZTF Sensors package.
 
 Submodules
 ----------
+brighterfatter : Brighter-fatter correction (Astier & Regnault 2023)
 pocket : Modern equilibrium-function–based pocket-effect correction
 deprecated : Original (v1) pocket-effect correction (deprecated)
 config : Configuration utilities
@@ -29,4 +30,4 @@ try:
 except ImportError:
     __version__ = "unknown"
 
-__all__ = ["pocket", "deprecated", "config", "test"]
+__all__ = ["brighterfatter", "pocket", "deprecated", "config", "test"]
