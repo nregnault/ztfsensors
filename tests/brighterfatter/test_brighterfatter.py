@@ -163,21 +163,38 @@ def test_find_kernel_file(tmp_path, monkeypatch):
     assert find("zg", 9, 1).name == "bf_zg_ccd09.npy"
 
 
+def test_releases(tmp_path):
+    releases = bf.available_releases()
+    assert bf.DEFAULT_RELEASE in releases and len(releases) >= 2
+    assert bf.KERNEL_DIR == bf.DATA_DIR / bf.DEFAULT_RELEASE
+    assert bf.resolve_kernel_dir() == bf.KERNEL_DIR
+    for name in releases:
+        assert bf.resolve_kernel_dir(name) == bf.DATA_DIR / name
+        assert find_bf_kernel_file("zr", 9, 1, kernel_dir=name).parent.name == name
+    # a directory is used as is
+    assert bf.resolve_kernel_dir(tmp_path) == tmp_path
+    assert bf.resolve_kernel_dir(str(tmp_path)) == tmp_path
+    # releases differ
+    a, b = (get_bf_kernels("zg", kernel_dir=n) for n in releases[:2])
+    assert not np.allclose(a.kN, b.kN, rtol=1e-3, atol=0)
+
+
 @pytest.mark.parametrize("band", ["zg", "zr", "zi"])
-def test_bundled_kernels(band):
+@pytest.mark.parametrize("release", bf.available_releases())
+def test_bundled_kernels(band, release):
     """The bundled kernels (the same for all the CCDs) load, follow the sum
     rule, and their central term matches the release a00."""
     import json
 
-    path = find_bf_kernel_file(band, 9, 1)
-    assert path.parent == bf.KERNEL_DIR and path.name == f"bf_{band}.npy"
-    k = get_bf_kernels(band, 9, 1)
+    path = find_bf_kernel_file(band, 9, 1, kernel_dir=release)
+    assert path.parent == bf.DATA_DIR / release and path.name == f"bf_{band}.npy"
+    k = get_bf_kernels(band, 9, 1, kernel_dir=release)
     assert k.range == 12
     # the sum rule holds to the release precision (|sum / a00| ~ 2e-3)
     t = np.load(path)
-    a00 = json.loads((bf.KERNEL_DIR / "release.json").read_text())["bands"][band[1]][
-        "a00_model"
-    ]
+    meta = json.loads((path.parent / "release.json").read_text())
+    assert meta["name"] == release
+    a00 = meta["bands"][band[1]]["a00_model"]
     assert t["ath"][(t["i"] == 0) & (t["j"] == 0)][0] == pytest.approx(a00)
     for s in k.sums:
         assert abs(s) < 1e-2 * abs(a00)

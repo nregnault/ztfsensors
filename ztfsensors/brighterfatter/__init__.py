@@ -44,6 +44,8 @@ import numpy as np
 from scipy import fft
 
 __all__ = [
+    "available_releases",
+    "resolve_kernel_dir",
     "get_bf_kernels",
     "find_bf_kernel_file",
     "BFKernels",
@@ -210,8 +212,32 @@ def bf_correct_image(im, kernels: BFKernels, gain=1.0, workers=None):
 # ------------------------------------------------------------------ #
 #  ZTF kernels                                                        #
 # ------------------------------------------------------------------ #
-KERNEL_DIR = Path(__file__).parent / "data"
-"""Directory of the kernels bundled with ztfsensors (default of get_bf_kernels)."""
+DATA_DIR = Path(__file__).parent / "data"
+"""Directory of the kernel releases bundled with ztfsensors, one subdirectory per
+release (development: several releases are compared before choosing one)."""
+
+DEFAULT_RELEASE = "ztf_bf_nonlin_nolow_ser4lo_all_tfree"
+"""Release used when no kernel directory is given."""
+
+KERNEL_DIR = DATA_DIR / DEFAULT_RELEASE
+"""Directory of the default kernels (default of get_bf_kernels)."""
+
+
+def available_releases():
+    """Names of the kernel releases bundled with ztfsensors."""
+    return sorted(p.name for p in DATA_DIR.iterdir() if p.is_dir() and p.name[0] != "_")
+
+
+def resolve_kernel_dir(kernel_dir=None):
+    """Directory of the kernels: KERNEL_DIR if None, the bundled release of that
+    name if kernel_dir is a release name (see available_releases), else the
+    directory kernel_dir itself."""
+    if kernel_dir is None:
+        return KERNEL_DIR
+    name = str(kernel_dir)
+    if "/" not in name and (DATA_DIR / name).is_dir():
+        return DATA_DIR / name
+    return Path(kernel_dir)
 
 # looked up in this order in the kernel directory: per quadrant, per CCD, per band
 BF_KERNEL_FILENAMES = (
@@ -238,11 +264,12 @@ def find_bf_kernel_file(band, ccdid=None, qid=None, kernel_dir=None):
     """Path of the BF boundary-shift table of a ZTF band (and quadrant).
 
     The shifts depend on the band (photons convert at a band-dependent depth in
-    the silicon). kernel_dir defaults to the kernels bundled with ztfsensors
-    (KERNEL_DIR). A file per quadrant (bf_zg_ccdXX_qY.npy) wins over a file per
+    the silicon). kernel_dir is a directory or the name of a bundled release
+    (see resolve_kernel_dir), by default the default release (KERNEL_DIR). A
+    file per quadrant (bf_zg_ccdXX_qY.npy) wins over a file per
     CCD (bf_zg_ccdXX.npy), which wins over the file of the band (bf_zg.npy).
     """
-    kernel_dir = KERNEL_DIR if kernel_dir is None else Path(kernel_dir)
+    kernel_dir = resolve_kernel_dir(kernel_dir)
     band = _ztf_band(band)
     for pattern in BF_KERNEL_FILENAMES:
         if ("{ccdid" in pattern and ccdid is None) or ("{qid" in pattern and qid is None):
