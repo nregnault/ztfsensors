@@ -214,7 +214,7 @@ def bf_correct_image(im, kernels: BFKernels, gain=1.0, workers=None):
 # ------------------------------------------------------------------ #
 DATA_DIR = Path(__file__).parent / "data"
 """Directory of the kernel releases bundled with ztfsensors, one subdirectory per
-release (development: several releases are compared before choosing one)."""
+release."""
 
 DEFAULT_RELEASE = "ztf_bf_nonlin_nolow_ser4lo_all_tfree"
 """Release used when no kernel directory is given."""
